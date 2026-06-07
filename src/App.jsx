@@ -9,6 +9,10 @@ import {
 } from "react-router-dom";
 import "./App.css";
 
+import { useEffect } from "react";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "./firebase";
+
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import LoginModal from "./components/LoginModal";
@@ -26,13 +30,15 @@ import AdminView from "./pages/AdminView";
 import { genres } from "./data/genres";
 import { initialMockTitles } from "./data/mockTitles";
 import { addUniqueTitle } from "./utils/titleUtils";
-
+const ADMIN_EMAILS = ["admin@polecajka.pl"];
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+  const isLoggedIn = Boolean(user);
+  const isAdmin = ADMIN_EMAILS.includes(user?.email);
   const [pendingAction, setPendingAction] = useState(null);
 
   const [contentType, setContentType] = useState("movies");
@@ -54,22 +60,30 @@ function App() {
   const [toastMessage, setToastMessage] = useState("");
   const [confirmModal, setConfirmModal] = useState(null);
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   const totalRequiredRatings = 10;
   const currentRecommendation = titles[recommendationIndex % titles.length];
 
   const filteredTitles = useMemo(() => {
     return titles.filter((title) => {
       const matchesType =
-          contentType === "all" ||
-          (contentType === "movies" && title.type === "movie") ||
-          (contentType === "series" && title.type === "series");
+        contentType === "all" ||
+        (contentType === "movies" && title.type === "movie") ||
+        (contentType === "series" && title.type === "series");
 
       const matchesSearch = title.title
-          .toLowerCase()
-          .includes(searchValue.toLowerCase().trim());
+        .toLowerCase()
+        .includes(searchValue.toLowerCase().trim());
 
       const matchesGenre =
-          activeGenre === "Wszystkie" || title.genre === activeGenre;
+        activeGenre === "Wszystkie" || title.genre === activeGenre;
 
       return matchesType && matchesSearch && matchesGenre;
     });
@@ -78,8 +92,8 @@ function App() {
   const mainRecommendation = likedTitles[0] || titles[0];
 
   const similarTitles = titles
-      .filter((title) => title.id !== mainRecommendation?.id)
-      .slice(0, 3);
+    .filter((title) => title.id !== mainRecommendation?.id)
+    .slice(0, 3);
 
   function showToast(message) {
     setToastMessage(message);
@@ -88,9 +102,7 @@ function App() {
       setToastMessage("");
     }, 2500);
   }
-
   function handleLogin() {
-    setIsLoggedIn(true);
     setIsLoginModalOpen(false);
     showToast("Zalogowano pomyślnie.");
 
@@ -103,10 +115,15 @@ function App() {
     navigate("/profile");
   }
 
-  function handleLogout() {
-    setIsLoggedIn(false);
-    navigate("/");
-    showToast("Wylogowano.");
+  async function handleLogout() {
+    try {
+      await signOut(auth);
+      navigate("/");
+      showToast("Wylogowano.");
+    } catch (error) {
+      console.error(error);
+      showToast("Nie udało się wylogować.");
+    }
   }
 
   function requireLogin(action, message) {
@@ -163,11 +180,11 @@ function App() {
 
     if (lastRating.type === "like") {
       setLikedTitles((prev) =>
-          prev.filter((title) => title.id !== lastRating.title.id),
+        prev.filter((title) => title.id !== lastRating.title.id),
       );
     } else {
       setDislikedTitles((prev) =>
-          prev.filter((title) => title.id !== lastRating.title.id),
+        prev.filter((title) => title.id !== lastRating.title.id),
       );
     }
 
@@ -301,191 +318,193 @@ function App() {
   }
 
   return (
-      <div className="app">
-        <Header
-            isLoggedIn={isLoggedIn}
-            onOpenLogin={() => setIsLoginModalOpen(true)}
-            onLogout={handleLogout}
+    <div className="app">
+      <Header
+        isLoggedIn={isLoggedIn}
+        isAdmin={isAdmin}
+        user={user}
+        onOpenLogin={() => setIsLoginModalOpen(true)}
+        onLogout={handleLogout}
+      />
+
+      <div className="app-layout">
+        <Sidebar
+          contentType={contentType}
+          searchValue={searchValue}
+          activeGenre={activeGenre}
+          genres={genres}
+          onContentTypeChange={handleContentTypeChange}
+          onSearchChange={handleSearchChange}
+          onGenreChange={handleGenreChange}
+          onClearFilters={handleClearFilters}
         />
 
-        <div className="app-layout">
-          <Sidebar
-              contentType={contentType}
-              searchValue={searchValue}
-              activeGenre={activeGenre}
-              genres={genres}
-              onContentTypeChange={handleContentTypeChange}
-              onSearchChange={handleSearchChange}
-              onGenreChange={handleGenreChange}
-              onClearFilters={handleClearFilters}
-          />
-
-          <main className="main-content">
-            <Routes>
-              <Route
-                  path="/"
-                  element={
-                    <RecommendationView
-                        title={currentRecommendation}
-                        ratingCount={ratingCount}
-                        totalRequiredRatings={totalRequiredRatings}
-                        onLike={() => handleRateTitle("like")}
-                        onDislike={() => handleRateTitle("dislike")}
-                        onUndoLastRating={handleUndoLastRating}
-                        onResetRatings={handleResetRatings}
-                        onShowDetails={() => handleShowDetails(currentRecommendation)}
-                    />
-                  }
-              />
-
-              <Route
-                  path="/database"
-                  element={
-                    <DatabaseView
-                        titles={filteredTitles}
-                        totalTitlesCount={titles.length}
-                        contentType={contentType}
-                        searchValue={searchValue}
-                        activeGenre={activeGenre}
-                        onShowDetails={handleShowDetails}
-                        onClearFilters={handleClearFilters}
-                    />
-                  }
-              />
-
-              <Route
-                  path="/details/:id"
-                  element={
-                    <DetailsRoute
-                        titles={titles}
-                        favorites={favorites}
-                        likedTitles={likedTitles}
-                        dislikedTitles={dislikedTitles}
-                        onAddToFavorites={handleAddToFavorites}
-                        onBack={handleBackFromDetails}
-                        onBackToDatabase={() => navigate("/database")}
-                        onBackToRecommendation={() => navigate("/")}
-                    />
-                  }
-              />
-
-              <Route
-                  path="/result"
-                  element={
-                    <ResultView
-                        recommendation={mainRecommendation}
-                        similarTitles={similarTitles}
-                        isSaved={savedRecommendations.some(
-                            (item) => item.id === mainRecommendation?.id,
-                        )}
-                        onShowDetails={handleShowDetails}
-                        onDrawAgain={handleDrawAgain}
-                        onSaveRecommendation={handleSaveRecommendation}
-                        onResetRatings={handleResetRatings}
-                    />
-                  }
-              />
-
-              <Route
-                  path="/profile"
-                  element={
-                    <ProfileView
-                        isLoggedIn={isLoggedIn}
-                        favorites={favorites}
-                        savedRecommendations={savedRecommendations}
-                        likedTitles={likedTitles}
-                        dislikedTitles={dislikedTitles}
-                        onOpenLogin={() => setIsLoginModalOpen(true)}
-                        onNavigate={navigate}
-                    />
-                  }
-              />
-
-              <Route
-                  path="/admin"
-                  element={
-                    isLoggedIn ? (
-                        <AdminView
-                            titles={titles}
-                            onDeleteTitle={askDeleteTitle}
-                            onShowDetails={handleShowDetails}
-                            onMockSave={() =>
-                                showToast(
-                                    "Formularz jest mockowy. Dane nie zostały zapisane.",
-                                )
-                            }
-                        />
-                    ) : (
-                        <Navigate to="/profile" replace />
-                    )
-                  }
-              />
-
-              <Route
-                  path="*"
-                  element={
-                    <EmptyState
-                        title="Nie znaleziono strony"
-                        description="Taki adres nie istnieje w aplikacji."
-                        actionLabel="Wróć do polecania"
-                        onAction={() => navigate("/")}
-                    />
-                  }
-              />
-            </Routes>
-          </main>
-        </div>
-
-        {toastMessage && <Toast message={toastMessage} />}
-
-        {isLoginModalOpen && (
-            <LoginModal
-                onClose={() => {
-                  setIsLoginModalOpen(false);
-                  setPendingAction(null);
-                }}
-                onLogin={handleLogin}
+        <main className="main-content">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <RecommendationView
+                  title={currentRecommendation}
+                  ratingCount={ratingCount}
+                  totalRequiredRatings={totalRequiredRatings}
+                  onLike={() => handleRateTitle("like")}
+                  onDislike={() => handleRateTitle("dislike")}
+                  onUndoLastRating={handleUndoLastRating}
+                  onResetRatings={handleResetRatings}
+                  onShowDetails={() => handleShowDetails(currentRecommendation)}
+                />
+              }
             />
-        )}
 
-        {confirmModal && (
-            <ConfirmModal
-                title={confirmModal.title}
-                message={confirmModal.message}
-                confirmLabel={confirmModal.confirmLabel}
-                cancelLabel={confirmModal.cancelLabel}
-                onConfirm={confirmModal.onConfirm}
-                onCancel={() => setConfirmModal(null)}
+            <Route
+              path="/database"
+              element={
+                <DatabaseView
+                  titles={filteredTitles}
+                  totalTitlesCount={titles.length}
+                  contentType={contentType}
+                  searchValue={searchValue}
+                  activeGenre={activeGenre}
+                  onShowDetails={handleShowDetails}
+                  onClearFilters={handleClearFilters}
+                />
+              }
             />
-        )}
+
+            <Route
+              path="/details/:id"
+              element={
+                <DetailsRoute
+                  titles={titles}
+                  favorites={favorites}
+                  likedTitles={likedTitles}
+                  dislikedTitles={dislikedTitles}
+                  onAddToFavorites={handleAddToFavorites}
+                  onBack={handleBackFromDetails}
+                  onBackToDatabase={() => navigate("/database")}
+                  onBackToRecommendation={() => navigate("/")}
+                />
+              }
+            />
+
+            <Route
+              path="/result"
+              element={
+                <ResultView
+                  recommendation={mainRecommendation}
+                  similarTitles={similarTitles}
+                  isSaved={savedRecommendations.some(
+                    (item) => item.id === mainRecommendation?.id,
+                  )}
+                  onShowDetails={handleShowDetails}
+                  onDrawAgain={handleDrawAgain}
+                  onSaveRecommendation={handleSaveRecommendation}
+                  onResetRatings={handleResetRatings}
+                />
+              }
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <ProfileView
+                  isLoggedIn={isLoggedIn}
+                  favorites={favorites}
+                  savedRecommendations={savedRecommendations}
+                  likedTitles={likedTitles}
+                  dislikedTitles={dislikedTitles}
+                  onOpenLogin={() => setIsLoginModalOpen(true)}
+                  onNavigate={navigate}
+                />
+              }
+            />
+
+            <Route
+              path="/admin"
+              element={
+                isAdmin ? (
+                  <AdminView
+                    titles={titles}
+                    onDeleteTitle={askDeleteTitle}
+                    onShowDetails={handleShowDetails}
+                    onMockSave={() =>
+                      showToast(
+                        "Formularz jest mockowy. Dane nie zostały zapisane.",
+                      )
+                    }
+                  />
+                ) : (
+                  <Navigate to="/profile" replace />
+                )
+              }
+            />
+
+            <Route
+              path="*"
+              element={
+                <EmptyState
+                  title="Nie znaleziono strony"
+                  description="Taki adres nie istnieje w aplikacji."
+                  actionLabel="Wróć do polecania"
+                  onAction={() => navigate("/")}
+                />
+              }
+            />
+          </Routes>
+        </main>
       </div>
+
+      {toastMessage && <Toast message={toastMessage} />}
+
+      {isLoginModalOpen && (
+        <LoginModal
+          onClose={() => {
+            setIsLoginModalOpen(false);
+            setPendingAction(null);
+          }}
+          onLogin={handleLogin}
+        />
+      )}
+
+      {confirmModal && (
+        <ConfirmModal
+          title={confirmModal.title}
+          message={confirmModal.message}
+          confirmLabel={confirmModal.confirmLabel}
+          cancelLabel={confirmModal.cancelLabel}
+          onConfirm={confirmModal.onConfirm}
+          onCancel={() => setConfirmModal(null)}
+        />
+      )}
+    </div>
   );
 }
 
 function DetailsRoute({
-                        titles,
-                        favorites,
-                        likedTitles,
-                        dislikedTitles,
-                        onAddToFavorites,
-                        onBack,
-                        onBackToDatabase,
-                        onBackToRecommendation,
-                      }) {
+  titles,
+  favorites,
+  likedTitles,
+  dislikedTitles,
+  onAddToFavorites,
+  onBack,
+  onBackToDatabase,
+  onBackToRecommendation,
+}) {
   const { id } = useParams();
   const title = titles.find((item) => item.id === Number(id));
 
   return (
-      <DetailsView
-          title={title}
-          isFavorite={favorites.some((item) => item.id === title?.id)}
-          wasLiked={likedTitles.some((item) => item.id === title?.id)}
-          wasDisliked={dislikedTitles.some((item) => item.id === title?.id)}
-          onAddToFavorites={onAddToFavorites}
-          onBack={onBack}
-          onBackToDatabase={onBackToDatabase}
-          onBackToRecommendation={onBackToRecommendation}
-      />
+    <DetailsView
+      title={title}
+      isFavorite={favorites.some((item) => item.id === title?.id)}
+      wasLiked={likedTitles.some((item) => item.id === title?.id)}
+      wasDisliked={dislikedTitles.some((item) => item.id === title?.id)}
+      onAddToFavorites={onAddToFavorites}
+      onBack={onBack}
+      onBackToDatabase={onBackToDatabase}
+      onBackToRecommendation={onBackToRecommendation}
+    />
   );
 }
 

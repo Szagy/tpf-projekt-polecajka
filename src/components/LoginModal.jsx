@@ -1,17 +1,63 @@
 import { useState } from "react";
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+import { auth } from "../firebase";
 
 function LoginModal({ onClose, onLogin }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (!email.trim() || !password.trim()) {
-      alert("Wpisz email i hasło. To tylko lokalny mock logowania.");
+      alert("Wpisz email i hasło.");
       return;
     }
 
-    onLogin();
+    try {
+      setIsLoading(true);
+
+      if (mode === "login") {
+        await signInWithEmailAndPassword(auth, email, password);
+      } else {
+        await createUserWithEmailAndPassword(auth, email, password);
+      }
+
+      onLogin();
+    } catch (error) {
+      console.error(error);
+
+      if (error.code === "auth/invalid-credential") {
+        alert("Nieprawidłowy email lub hasło.");
+      } else if (error.code === "auth/email-already-in-use") {
+        alert("Konto z tym adresem email już istnieje.");
+      } else if (error.code === "auth/weak-password") {
+        alert("Hasło powinno mieć co najmniej 6 znaków.");
+      } else {
+        alert("Wystąpił błąd logowania.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleResetPassword() {
+    if (!email.trim()) {
+      alert("Wpisz email, aby zresetować hasło.");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert("Wysłano link do resetowania hasła.");
+    } catch (error) {
+      console.error(error);
+      alert("Nie udało się wysłać linku resetującego hasło.");
+    }
   }
 
   return (
@@ -23,9 +69,7 @@ function LoginModal({ onClose, onLogin }) {
 
         <h2>{mode === "login" ? "Zaloguj się" : "Rejestracja"}</h2>
 
-        <p className="muted">
-          To lokalny mock logowania. Dane nie są wysyłane na serwer.
-        </p>
+        <p className="muted">Logowanie działa przez Firebase Authentication.</p>
 
         <label className="form-field">
           Email
@@ -47,8 +91,16 @@ function LoginModal({ onClose, onLogin }) {
           />
         </label>
 
-        <button className="button-primary full-width" onClick={handleSubmit}>
-          {mode === "login" ? "Zaloguj" : "Utwórz konto"}
+        <button
+          className="button-primary full-width"
+          onClick={handleSubmit}
+          disabled={isLoading}
+        >
+          {isLoading
+            ? "Ładowanie..."
+            : mode === "login"
+              ? "Zaloguj"
+              : "Utwórz konto"}
         </button>
 
         <div className="modal-links">
@@ -59,10 +111,7 @@ function LoginModal({ onClose, onLogin }) {
             {mode === "login" ? "Utwórz konto" : "Mam już konto"}
           </button>
 
-          <button
-            className="button-link"
-            onClick={() => alert("Funkcja przypomnienia hasła jest mockowa.")}
-          >
+          <button className="button-link" onClick={handleResetPassword}>
             Nie pamiętasz hasła?
           </button>
         </div>
