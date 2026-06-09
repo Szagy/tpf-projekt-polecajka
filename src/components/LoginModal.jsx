@@ -69,7 +69,11 @@ function LoginModal({ onClose, onLogin }) {
 
         <h2>{mode === "login" ? "Zaloguj się" : "Rejestracja"}</h2>
 
-        <p className="muted">Logowanie działa przez Firebase Authentication.</p>
+        <p className="muted">
+          {mode === "login"
+            ? "Logowanie działa przez Firebase Authentication."
+            : "Rejestracja działa przez Firebase Authentication."}
+        </p>
 
         <label className="form-field">
           Email

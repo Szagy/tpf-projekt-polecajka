@@ -2,7 +2,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
 
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
   color: #e2e2e8;
   background: #111317;
   font-synthesis: none;
@@ -38,9 +44,17 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-          radial-gradient(circle at top left, rgba(122, 32, 36, 0.26), transparent 32rem),
-          radial-gradient(circle at bottom right, rgba(112, 0, 255, 0.22), transparent 34rem),
-          var(--background);
+    radial-gradient(
+      circle at top left,
+      rgba(122, 32, 36, 0.26),
+      transparent 32rem
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(112, 0, 255, 0.22),
+      transparent 34rem
+    ),
+    var(--background);
   color: var(--text);
 }
 
@@ -62,7 +76,11 @@ button:disabled {
 }
 
 .material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 500,
+    "GRAD" 0,
+    "opsz" 24;
   line-height: 1;
 }
 
@@ -142,7 +160,11 @@ button:disabled {
 }
 
 .nav-button.active .material-symbols-outlined {
-  font-variation-settings: "FILL" 1, "wght" 600, "GRAD" 0, "opsz" 24;
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 600,
+    "GRAD" 0,
+    "opsz" 24;
 }
 
 .avatar {
@@ -152,7 +174,11 @@ button:disabled {
   display: grid;
   place-items: center;
   border: 2px solid rgba(255, 180, 170, 0.22);
-  background: linear-gradient(135deg, rgba(122, 32, 36, 0.95), rgba(112, 0, 255, 0.9));
+  background: linear-gradient(
+    135deg,
+    rgba(122, 32, 36, 0.95),
+    rgba(112, 0, 255, 0.9)
+  );
   color: #ffffff;
   font-weight: 800;
   font-size: 0.82rem;
@@ -170,7 +196,12 @@ button:disabled {
   padding: 9px 14px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .icon-button {
@@ -542,7 +573,10 @@ textarea:focus {
   background: rgba(30, 32, 36, 0.88);
   border: 1px solid var(--border);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .title-tile:hover {
@@ -628,10 +662,19 @@ textarea:focus {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.74);
   background:
-          linear-gradient(to top, rgba(17, 19, 23, 0.96), rgba(17, 19, 23, 0.12) 62%, rgba(255, 180, 170, 0.1)),
-          radial-gradient(circle at 35% 25%, rgba(122, 32, 36, 0.5), transparent 28%),
-          radial-gradient(circle at 70% 60%, rgba(112, 0, 255, 0.45), transparent 32%),
-          linear-gradient(135deg, #16181c, #2b1519 48%, #101217);
+    linear-gradient(
+      to top,
+      rgba(17, 19, 23, 0.96),
+      rgba(17, 19, 23, 0.12) 62%,
+      rgba(255, 180, 170, 0.1)
+    ),
+    radial-gradient(circle at 35% 25%, rgba(122, 32, 36, 0.5), transparent 28%),
+    radial-gradient(
+      circle at 70% 60%,
+      rgba(112, 0, 255, 0.45),
+      transparent 32%
+    ),
+    linear-gradient(135deg, #16181c, #2b1519 48%, #101217);
 }
 
 .poster-placeholder img {
@@ -789,6 +832,7 @@ textarea:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-bottom: 16px;
 }
 
 .card-actions {
@@ -1159,4 +1203,101 @@ textarea:focus {
   .recommendation-secondary-actions button {
     width: 100%;
   }
+}
+/* Odstęp pod sekcją podobnych tytułów w wyniku */
+.result-view .similar-list {
+  margin-bottom: 22px;
+}
+
+/* Przycisk resetu rekomendacji */
+.result-view > .button-danger,
+.reset-ratings-button {
+  margin-top: 8px;
+  align-self: flex-start;
+}
+
+/* Lepsze odstępy w modalu logowania */
+.login-modal h2 {
+  margin: 0 0 16px;
+  padding-right: 42px;
+}
+
+.login-modal .muted {
+  margin: 0 0 20px;
+  line-height: 1.45;
+}
+
+.login-modal .form-field {
+  margin-bottom: 14px;
+}
+
+.login-modal .button-primary.full-width {
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
+/* Linki w modalu */
+.login-modal .modal-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+/* Ładniejszy przycisk zamknięcia X */
+.login-modal .modal-close,
+.confirm-modal .modal-close {
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 800;
+}
+
+.login-modal .modal-close:hover,
+.confirm-modal .modal-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 560px) {
+  .login-modal .modal-links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.admin-form {
+  padding: 26px;
+}
+
+.admin-form h2 {
+  margin: 0 0 12px;
+}
+
+.admin-form .form-field {
+  margin-bottom: 12px;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+  margin-top: 6px;
+}
+
+.admin-form textarea {
+  min-height: 140px;
+}
+
+.admin-form .button-row {
+  margin-top: 16px;
+  margin-bottom: 0;
+  gap: 12px;
 }
