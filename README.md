@@ -1,6 +1,6 @@
 # POLECAJKA FILMÓW
 
-## 1. O projekcie — wizja i cel
+## 1. O projekcie - wizja i cel
 
 Aplikacja **„Polecajka Filmów”** powstała jako odpowiedź na problem paraliżu decyzyjnego podczas wyboru filmu lub serialu do obejrzenia.
 
@@ -16,10 +16,10 @@ Aplikacja nie jest jedynie katalogiem, ale inteligentnym asystentem, który uczy
 
 Aplikacja działa poprzez mechanizm filtrowania i rekomendacji, który składa się z kilku kroków:
 
-- **Selekcja wstępna** — użytkownik wybiera interesujący go typ treści, czyli filmy lub seriale, oraz gatunek.
-- **Interaktywne ocenianie** — system prezentuje karty tytułów. Użytkownik może je polubić, odrzucić lub dodać do ulubionych. Każda decyzja wpływa na dalsze propozycje.
-- **Generowanie wyniku** — po zebraniu odpowiedniej liczby ocen, na przykład 10 interakcji, system analizuje dane i prezentuje wynik, czyli propozycję najlepiej dopasowaną do profilu użytkownika w danej sesji.
-- **Zarządzanie profilem** — zalogowani użytkownicy mają wgląd w historię ocen oraz listę zapisanych rekomendacji, co pozwala budować osobistą bazę tytułów „do obejrzenia”.
+- **Selekcja wstępna** - użytkownik wybiera interesujący go typ treści, czyli filmy lub seriale, oraz gatunek.
+- **Interaktywne ocenianie** - system prezentuje karty tytułów. Użytkownik może je polubić, odrzucić lub dodać do ulubionych. Każda decyzja wpływa na dalsze propozycje.
+- **Generowanie wyniku** - po zebraniu odpowiedniej liczby ocen, na przykład 10 interakcji, system analizuje dane i prezentuje wynik, czyli propozycję najlepiej dopasowaną do profilu użytkownika w danej sesji.
+- **Zarządzanie profilem** - zalogowani użytkownicy mają wgląd w historię ocen oraz listę zapisanych rekomendacji, co pozwala budować osobistą bazę tytułów „do obejrzenia”.
 
 ![Wybór typu treści i gatunku](./screenshots/wybor-tresci-gatunku.png)
 
@@ -31,13 +31,13 @@ Aplikacja działa poprzez mechanizm filtrowania i rekomendacji, który składa s
 
 Zgodnie z założeniami makiety interfejs został podzielony na trzy główne strefy:
 
-- **Lewy panel — Sidebar**
+- **Lewy panel - Sidebar**
   Centrum kontroli filtrów. Pozwala na szybkie zawężenie wyników bez konieczności przeładowania strony.
 
 - **Sekcja główna**
   Obszar prezentacji treści, w którym duży nacisk położono na warstwę wizualną, między innymi plakaty filmowe oraz czytelne opisy.
 
-- **Nagłówek — Header**
+- **Nagłówek - Header**
   Miejsce zarządzania sesją użytkownika oraz szybkiego dostępu do powiadomień systemowych.
 
 Ostateczny wygląd aplikacji został dopasowany do założeń projektu, zachowując przejrzysty układ, ciemny motyw oraz łatwy dostęp do najważniejszych funkcji.
@@ -51,7 +51,7 @@ Aplikacja została zbudowana w oparciu o stos technologiczny **React**.
 Najważniejsze elementy techniczne projektu:
 
 - **Komponentowość**
-  Zastosowano podejście oparte na komponentach — od małych, reużywalnych elementów, takich jak `Button` czy `Tag`, po bardziej złożone moduły, na przykład `LoginModal` oraz `MovieCard`.
+  Zastosowano podejście oparte na komponentach - od małych, reużywalnych elementów, takich jak `Button` czy `Tag`, po bardziej złożone moduły, na przykład `LoginModal` oraz `MovieCard`.
 
 - **Routing**
   Całość działa jako **Single Page Application**, dzięki czemu przejścia między widokami są płynne i natychmiastowe.
@@ -95,7 +95,7 @@ Najważniejsze funkcje bezpieczeństwa:
 
 ---
 
-## 7. Analityka biznesowa — Hotjar i Google Analytics
+## 7. Analityka biznesowa - Hotjar i Google Analytics
 
 Aplikacja została wyposażona w narzędzia pozwalające monitorować jej skuteczność oraz sposób korzystania z niej przez użytkowników.
 
