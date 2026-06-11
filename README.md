@@ -42,6 +42,7 @@ Zgodnie z założeniami makiety interfejs został podzielony na trzy główne st
 
 Ostateczny wygląd aplikacji został dopasowany do założeń projektu, zachowując przejrzysty układ, ciemny motyw oraz łatwy dostęp do najważniejszych funkcji.
 
+![Prototyp zrobiony w figmie.](./screenshots/figma.png)
 ---
 
 ## 4. Implementacja techniczna i architektura
